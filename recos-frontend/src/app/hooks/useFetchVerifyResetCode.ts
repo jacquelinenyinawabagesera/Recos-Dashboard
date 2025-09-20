@@ -13,13 +13,15 @@ export function useFetchVerifyResetCode() {
     try {
       const response = await fetchVerifyResetCode(email, code);
       setLoading(false);
-      if ( response.detail &&
-        response.detail.toLowerCase().includes("verified")) {
+      if (
+        response.detail &&
+        response.detail.toLowerCase().includes("verified")
+      ) {
         setVerified(true);
       } else {
         setError(response.detail || "Invalid code");
       }
-    } catch (err) {
+    } catch {
       setLoading(false);
       setError("Failed to verify code.");
     }

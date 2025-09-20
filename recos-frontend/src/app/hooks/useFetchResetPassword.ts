@@ -21,7 +21,7 @@ export function useResetPassword() {
       } else {
         setError(response.detail || "Reset failed");
       }
-    } catch (err) {
+    } catch {
       setLoading(false);
       setError("Failed to reset password. Please try again.");
     }

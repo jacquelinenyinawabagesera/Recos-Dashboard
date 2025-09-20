@@ -1,77 +1,65 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import ResetPasswordPage from "./page";
+import ForgotPasswordPage from "./page";
 import '@testing-library/jest-dom';
 
+const mockPush = jest.fn();
 jest.mock("next/navigation", () => ({
   useRouter: () => ({
-    push: jest.fn(),
+    push: mockPush,
   }),
 }));
 
 jest.mock("next/image", () => ({
   __esModule: true,
-  default: (props: any) => {
-    const React = require("react");
-    return React.createElement("img", { ...props, alt: props.alt || "mocked" });
+  default: (props: Record<string, unknown>) => {
+    return <img {...props} alt={(props as { alt?: string }).alt || "mocked"} />;
   },
 }));
 
-let mockHookReturn: any = {
+type MockHookReturn = {
+  loading: boolean;
+  error: string | null;
+  success: boolean;
+  requestCode: (email: string) => void;
+};
+
+let mockHookReturn: MockHookReturn = {
   loading: false,
   error: null,
   success: false,
-  resetPassword: jest.fn(),
+  requestCode: jest.fn(),
 };
 
-jest.mock("../../hooks/useFetchResetPassword", () => ({
-  useResetPassword: () => mockHookReturn,
+jest.mock("@/app/hooks/useFetchForgotPassword", () => ({
+  useForgotPasswordRequest: () => mockHookReturn,
 }));
 
-function fillPasswords(password: string, confirmPassword: string) {
-  fireEvent.change(screen.getByLabelText(/new password/i), { target: { value: password } });
-  fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: confirmPassword } });
-}
-
-describe("ResetPasswordPage", () => {
+describe("ForgotPasswordPage", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockHookReturn = {
       loading: false,
       error: null,
       success: false,
-      resetPassword: jest.fn(),
+      requestCode: jest.fn(),
     };
   });
 
-  it("renders the reset password form", () => {
-    render(<ResetPasswordPage />);
-    expect(screen.getByText("Reset Password")).toBeInTheDocument();
-    expect(screen.getByLabelText(/new password/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/confirm password/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /continue/i })).toBeInTheDocument();
+  it("renders the forgot password form", () => {
+    render(<ForgotPasswordPage />);
+    expect(screen.getByText("Forgot Password")).toBeInTheDocument();
+    expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /recover password/i })).toBeInTheDocument();
   });
 
-  it("shows error if passwords do not match on input", () => {
-    render(<ResetPasswordPage />);
-    fillPasswords("password1", "password2");
-    expect(screen.getByText(/passwords do not match/i)).toBeInTheDocument();
-  });
-
-  it("shows error if passwords do not match on submit", async () => {
-    render(<ResetPasswordPage />);
-    fillPasswords("password1", "password2");
-    fireEvent.click(screen.getByRole("button", { name: /continue/i }));
-    expect(await screen.findByText(/passwords do not match/i)).toBeInTheDocument();
-    expect(mockHookReturn.resetPassword).not.toHaveBeenCalled();
-  });
-
-  it("calls resetPassword with correct values when passwords match", async () => {
-    render(<ResetPasswordPage />);
-    fillPasswords("correctpass", "correctpass");
-    fireEvent.click(screen.getByRole("button", { name: /continue/i }));
+  it("allows typing and submitting the email", async () => {
+    render(<ForgotPasswordPage />);
+    const emailInput = screen.getByLabelText(/email/i);
+    fireEvent.change(emailInput, { target: { value: "test@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: /recover password/i }));
     await waitFor(() =>
-      expect(mockHookReturn.resetPassword).toHaveBeenCalledWith("correctpass", "correctpass")
+      expect(mockHookReturn.requestCode).toHaveBeenCalledWith("test@example.com")
     );
   });
 
@@ -80,38 +68,34 @@ describe("ResetPasswordPage", () => {
       ...mockHookReturn,
       loading: true,
     };
-    render(<ResetPasswordPage />);
-    expect(screen.getByRole("button", { name: /changing/i })).toBeDisabled();
+    render(<ForgotPasswordPage />);
+    expect(screen.getByRole("button", { name: /sending/i })).toBeDisabled();
   });
 
   it("shows error from hook", () => {
     mockHookReturn = {
       ...mockHookReturn,
-      error: "Something went wrong",
+      error: "Invalid email",
     };
-    render(<ResetPasswordPage />);
-    expect(screen.getByText("Something went wrong")).toBeInTheDocument();
+    render(<ForgotPasswordPage />);
+    expect(screen.getByText("Invalid email")).toBeInTheDocument();
   });
 
-  it("shows success message on success", () => {
+  it("redirects to verify-reset-code on success", async () => {
     mockHookReturn = {
       ...mockHookReturn,
       success: true,
     };
-    render(<ResetPasswordPage />);
-    expect(screen.getByText(/password reset successful/i)).toBeInTheDocument();
-  });
-
-  it("redirects to /404 on success", async () => {
-    const mockPush = jest.fn();
-    jest.spyOn(require("next/navigation"), "useRouter").mockReturnValue({ push: mockPush });
-    mockHookReturn = {
-      ...mockHookReturn,
-      success: true,
-    };
-    render(<ResetPasswordPage />);
+    render(<ForgotPasswordPage />);
+    const emailInput = screen.getByLabelText(/email/i);
+    fireEvent.change(emailInput, { target: { value: "user@reset.com" } });
     await waitFor(() =>
-      expect(mockPush).toHaveBeenCalledWith("/404")
+      expect(mockPush).toHaveBeenCalledWith("/authentication/verify-reset-code?email=user%40reset.com")
     );
+  });
+
+  it("shows text with escaped apostrophe", () => {
+    render(<ForgotPasswordPage />);
+    expect(screen.getByText(/we'll send a verification code/i)).toBeInTheDocument();
   });
 });

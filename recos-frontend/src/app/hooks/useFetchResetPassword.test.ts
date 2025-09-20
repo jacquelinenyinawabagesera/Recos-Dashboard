@@ -66,9 +66,12 @@ describe("useResetPassword", () => {
   });
 
   it("sets loading to true while waiting", async () => {
-    let resolveFn: (value: any) => void;
-    (fetchResetPassword as jest.Mock).mockImplementationOnce(() =>
-      new Promise((resolve) => { resolveFn = resolve; })
+    let resolveFn: (value: { detail: string }) => void;
+    (fetchResetPassword as jest.Mock).mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          resolveFn = resolve;
+        })
     );
 
     const { result } = renderHook(() => useResetPassword());
@@ -78,7 +81,9 @@ describe("useResetPassword", () => {
 
     expect(result.current.loading).toBe(true);
 
-    act(() => { resolveFn!({ detail: "Password reset successful" }); });
+    act(() => {
+      resolveFn!({ detail: "Password reset successful" });
+    });
 
     await waitFor(() => expect(result.current.loading).toBe(false));
   });

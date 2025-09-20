@@ -1,16 +1,21 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useFetchVerifyResetCode } from "@/app/hooks/useFetchVerifyResetCode";
 
 export default function VerifyResetCodePage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const email = searchParams.get("email") || "";
+  const [email, setEmail] = useState("");
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      setEmail(params.get("email") || "");
+    }
+  }, []);
   const [code, setCode] = useState(["", "", "", ""]);
   const [inputError, setInputError] = useState("");
-  const { loading, error, verified, verifyResetCode } = useFetchVerifyResetCode();                                                                                                                                                                                         
+  const { loading, error, verified, verifyResetCode } = useFetchVerifyResetCode();
 
   useEffect(() => {
     if (verified) {
@@ -23,9 +28,9 @@ export default function VerifyResetCodePage() {
       const newCode = [];
       for (let i = 0; i < code.length; i++) {
         if (i === index) {
-          newCode.push(value); 
+          newCode.push(value);
         } else {
-          newCode.push(code[i]); 
+          newCode.push(code[i]);
         }
       }
       setCode(newCode);
@@ -36,6 +41,7 @@ export default function VerifyResetCodePage() {
       }
     }
   };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const codeValue = code.join("").trim();
@@ -64,7 +70,7 @@ export default function VerifyResetCodePage() {
             Email Verification
           </h2>
           <p className="font-semibold text-[#24184E] text-[16px] mb-10 ml-4 md:ml-20">
-            Enter the 4-digit code sent to 
+            Enter the 4-digit code sent to
           </p>
           <p className="mb-10 ml-15 text-black">{email}</p>
           <form onSubmit={handleSubmit} className="flex flex-col gap-7 items-center md:items-start ml-0 md:ml-20">
@@ -81,7 +87,6 @@ export default function VerifyResetCodePage() {
                   onChange={e => handleInputChange(index, e.target.value)}
                   className="w-14 h-14 border-2 border-[#8645E8] rounded-lg text-center text-2xl font-bold focus:ring-2 focus:ring-[#8645E8] outline-none transition text-black bg-white placeholder:text-gray-400"
                   autoFocus={index === 0}
-                  required
                 />
               ))}
             </div>
@@ -97,7 +102,7 @@ export default function VerifyResetCodePage() {
             </button>
           </form>
           <div className="text-[#24184E] text-xs mt-6 ml-25 mb-10 mt-10">
-            Didn't receive your code?{" "}
+            Didn&apos;t receive your code?{" "}
             <span
               className="text-[#8645E8] font-semibold cursor-pointer hover:underline"
               onClick={() => window.location.reload()}
@@ -112,7 +117,7 @@ export default function VerifyResetCodePage() {
           </h2>
           <p className="text-[16px] font-normal leading-tight mt-2 max-w-sm mx-auto">
             For your security, we need to verify your identity before allowing you to reset your password.
-            Enter the code sent to your email, and you’ll be able to set a new password in just a moment.
+            Enter the code sent to your email, and you&apos;ll be able to set a new password in just a moment.
           </p>
         </div>
       </div>

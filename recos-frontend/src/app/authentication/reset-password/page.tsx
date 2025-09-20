@@ -132,7 +132,6 @@ export default function ResetPasswordPage() {
                 </button>
               </div>
             </div>
-            {/* Password match error */}
             {formError && (
               <p className="mt-2 text-red-600 text-center font-semibold">{formError}</p>
             )}
@@ -152,7 +151,7 @@ export default function ResetPasswordPage() {
             Set Strong Password
           </h2>
           <p className="text-[16px] font-normal leading-tight mt-2 max-w-sm mx-auto">
-            Create a strong new password to secure your account. Use at least 8 characters, including a mix of letters, numbers, and symbols. Avoid using old passwords or easily guessed details. Once updated, you'll be able to log in again with full access.
+            Create a strong new password to secure your account. Use at least 8 characters, including a mix of letters, numbers, and symbols. Avoid using old passwords or easily guessed details. Once updated, you&apos;ll be able to log in again with full access.
           </p>
         </div>
       </div>

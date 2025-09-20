@@ -3,21 +3,28 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import ResetPasswordPage from "./page";
 import '@testing-library/jest-dom';
 
+const mockPush = jest.fn();
 jest.mock("next/navigation", () => ({
   useRouter: () => ({
-    push: jest.fn(),
+    push: mockPush,
   }),
 }));
 
 jest.mock("next/image", () => ({
   __esModule: true,
-  default: (props: any) => {
-    const React = require("react");
-    return React.createElement("img", { ...props, alt: props.alt || "mocked" });
+  default: (props: Record<string, unknown>) => {
+    return <img {...props} alt={(props as { alt?: string }).alt || "mocked"} />;
   },
 }));
 
-let mockHookReturn: any = {
+type MockHookReturn = {
+  loading: boolean;
+  error: string | null;
+  success: boolean;
+  resetPassword: (newPassword: string, confirmPassword: string) => void;
+};
+
+let mockHookReturn: MockHookReturn = {
   loading: false,
   error: null,
   success: false,
@@ -29,8 +36,8 @@ jest.mock("../../hooks/useFetchResetPassword", () => ({
 }));
 
 function fillPasswords(password: string, confirmPassword: string) {
-  fireEvent.change(screen.getByLabelText(/new password/i), { target: { value: password } });
-  fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: confirmPassword } });
+  fireEvent.change(screen.getByLabelText(/new password/i, { selector: 'input' }), { target: { value: password } });
+  fireEvent.change(screen.getByLabelText(/confirm password/i, { selector: 'input' }), { target: { value: confirmPassword } });
 }
 
 describe("ResetPasswordPage", () => {
@@ -47,8 +54,8 @@ describe("ResetPasswordPage", () => {
   it("renders the reset password form", () => {
     render(<ResetPasswordPage />);
     expect(screen.getByText("Reset Password")).toBeInTheDocument();
-    expect(screen.getByLabelText(/new password/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/confirm password/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/new password/i, { selector: 'input' })).toBeInTheDocument();
+    expect(screen.getByLabelText(/confirm password/i, { selector: 'input' })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /continue/i })).toBeInTheDocument();
   });
 
@@ -103,8 +110,6 @@ describe("ResetPasswordPage", () => {
   });
 
   it("redirects to /404 on success", async () => {
-    const mockPush = jest.fn();
-    jest.spyOn(require("next/navigation"), "useRouter").mockReturnValue({ push: mockPush });
     mockHookReturn = {
       ...mockHookReturn,
       success: true,

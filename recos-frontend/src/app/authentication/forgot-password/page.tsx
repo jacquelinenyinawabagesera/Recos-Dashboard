@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
             Forgot Password
           </h2>
           <p className="font-semibold text-[#24184E] text-[16px] mb-10">
-            Enter the email associated with your account and we'll send a verification code.
+            Enter the email associated with your account and we&apos;ll send a verification code.
           </p>
           <form onSubmit={handleSubmit} className="flex flex-col gap-3">
             <label htmlFor="email" className="block font-semibold mb-1 text-[#24184E] text-[15px]">
@@ -72,7 +72,7 @@ export default function ForgotPasswordPage() {
             Revolutionize Your<br />Interview Process
           </h2>
           <p className="text-[16px] font-normal leading-tight mt-2 max-w-sm mx-auto">
-            Don’t worry we’ll help you reset it quickly and securely. Just enter your registered email address, and we’ll send you a link to create a new password.
+            Don&apos;t worry we&apos;ll help you reset it quickly and securely. Just enter your registered email address, and we&apos;ll send you a link to create a new password.
           </p>
         </div>
       </div>

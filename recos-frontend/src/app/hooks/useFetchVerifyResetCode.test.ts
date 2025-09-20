@@ -4,7 +4,7 @@ import { fetchVerifyResetCode } from "../utils/fetchVerifyResetCode";
 
 jest.mock("../utils/fetchVerifyResetCode");
 
-describe("useFetchVerifyResetCode", () => {
+describe("useFetchVerifyCode", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -66,9 +66,12 @@ describe("useFetchVerifyResetCode", () => {
   });
 
   it("sets loading true while waiting", async () => {
-    let resolveFn: (value?: any) => void;
-    (fetchVerifyResetCode as jest.Mock).mockImplementationOnce(() => 
-      new Promise(res => { resolveFn = res; })
+    let resolveFn: (value: { detail: string }) => void;
+    (fetchVerifyResetCode as jest.Mock).mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          resolveFn = resolve;
+        })
     );
 
     const { result } = renderHook(() => useFetchVerifyResetCode());
@@ -78,7 +81,9 @@ describe("useFetchVerifyResetCode", () => {
 
     expect(result.current.loading).toBe(true);
 
-    act(() => { resolveFn!({ detail: "Code verified" }); });
+    act(() => {
+      resolveFn!({ detail: "Code verified" });
+    });
 
     await waitFor(() => expect(result.current.loading).toBe(false));
   });
